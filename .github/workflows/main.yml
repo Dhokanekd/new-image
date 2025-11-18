@@ -1,3 +1,61 @@
+Creating a simple workflow on Github-hosted runner
+===========================================
+Step1: Create a repository on GitHub (with any name).
+Step2: Navigate to the “Actions” tab and then click on “set up a
+workflow yourself” option.
+name: Learning Kubernetes 2.3
+on:
+# Triggers the workflow on push or pull request events but only for the main branch
+push:
+branches: [ main ]
+pull_request:
+branches: [ main ]
+# Allows running this workflow manually from the Actions tab
+workflow_dispatch:
+jobs:
+# Contains a single job called "build"
+build:
+runs-on: ubuntu-latest
+steps:
+- name: Hello testing print
+run: echo Hello, world!
+- name: Run a multi-line script
+run: |
+echo Add other actions to build,
+echo test, and deploy your project.
+Check in actions
+===
+Creating a Docker CI (Continuous Integration) setup on
+GitHub hosted runner
+=========================================================
+In this example we will build a docker image using a dockerfile and will tag
+it and push it to the docker repository.
+Step1: Create a repository on GitHub (with any name) including a
+Dockerfile in it.
+{ A Dockerfile is a text file that contains instructions for building a docker
+image. }
+#Dockerfile
+FROM alpine:latest
+CMD ["echo", "Hello from Docker!"]
+Step2: Now define the secrets or env variables for the docker hub
+username and its access token, which will be required to login into the
+docker hub to push the image to the repository.
+Go to settings > Secrets and variables > Actions > New
+Repository secrets
+Here I have defined two secrets one is for docker hub username i.e.
+DOCKERHUB_USERNAME and other is for the access token i.e.
+DOCKERHUB_TOKEN (the access token works as a password while
+logging in to the docker registry).
+To generate the access token you can follow the below steps:
+Login to the docker hub account > go to profile > account settings >
+personal access tokens > generate new token > add some description
+> set the expiration date > generate
+
+Step3: Navigate to the “Actions” tab and then click on “set up a
+workflow yourself” option.
+Step4: Now create a workflow file which describes the configuration of
+workflow, and commit it.
+# repo-name/.github/workflows/main.yaml
 name: Docker_CI_setup
 on:
 push:
@@ -20,6 +78,19 @@ password: ${{ secrets.DOCKERHUB_TOKEN }}
 -
 name: Build and push
 uses: docker/build-push-action@v6
+with:
+push: true
+tags: ${{ secrets.DOCKERHUB_USERNAME
+}}/qod:docker-ci-setup
+Step5: Once you create the workflow file, you can navigate to the Actions
+tab again and can check whether the workflow is executed successfully or
+not.
+You can also check the logs of the workflow by following steps:
+Go to actions tab > click on the workflow run (here it is “Update
+main.yaml”) > click on the job (here it is “docker”)
+Check whether the image is pushed to the docker repository or not by
+logging in to the docker hub account.
+====
 with:
 push: true
 tags: ${{ secrets.DOCKERHUB_USERNAME
